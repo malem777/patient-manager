@@ -6,25 +6,25 @@ typedef struct{
     int id, age;
 }patient;
 
-void readpatient(patient p){
+void readpatient(patient *p){
         printf("\nenter the patient's id number: ");
-        scanf("%d", &p.id);
+        scanf("%d", &p->id);
         printf("\nenter the patient's last name: ");
-        scanf("%s", p.lastn);
+        scanf("%99s", p->lastn);
         printf("\nenter the patient's first name: ");
-        scanf("%s", p.firstn);
+        scanf("%99s", p->firstn);
         printf("\nenter the patient's age: ");
-        scanf("%d", &p.age);
+        scanf("%d", &p->age);
         printf("\nenter the patient's gender: ");
-        scanf("%s", p.gender);
+        scanf("%49s", p->gender);
         printf("\nenter the patient's diagnosis: ");
-        scanf("%s", p.diagnosis);
+        scanf("%99s", p->diagnosis);
 }
 
-void createfile(FILE *f){
+void createfile(){
     int n;
     patient p;
-    f = fopen("patients.bin", "wb");
+    FILE *f = fopen("patients.bin", "wb");
     if(f == NULL){
         printf("\nfailed to open the file");
         exit(1);
@@ -40,23 +40,23 @@ void createfile(FILE *f){
     fclose(f);
 }
 
-void addpatient(FILE *f){
-    f = fopen("patients.bin", "wb");
+void addpatient(){
+    FILE *f = fopen("patients.bin", "ab");
     if(f == NULL){
         printf("\nfailed to open file");
         exit(2);
     }
     patient p;
-    readpatient(p);
+    readpatient(&p);
     fwrite(&p, sizeof(p), 1, f);
 
     fclose(f);
 }
 
-void deletepatient(FILE*f){
+void deletepatient(){
     patient p;
     int trgt;
-    f = fopen("files.bin", "rb");
+    FILE *f = fopen("patients.bin", "rb");
     if(f == NULL){
         printf("\nerror opening file");
         exit(3);
@@ -66,7 +66,11 @@ void deletepatient(FILE*f){
         printf("\nerror opening file");
         exit(4);
     }
-    while(fread(&p, sizeof(p), 1, f) == 6){
+
+    printf("\nenter the id of the patient you want to delete: ");
+    scanf("%d", &trgt);
+
+    while(fread(&p, sizeof(p), 1, f) == 1){
         if(p.id != trgt){
             fwrite(&p, sizeof(p), 1, temp);
         }
@@ -76,10 +80,10 @@ void deletepatient(FILE*f){
     rename("tempfile.bin", "patients.bin");
 }
 
-void updatepatient(FILE* f){
+void updatepatient(){
     patient p, t;
     int n; int found = 0;
-    f = fopen("patients.bin", "rb");
+    FILE *f = fopen("patients.bin", "rb");
     if(f == NULL){
         printf("\nfailed to open the file");
         exit(4);
@@ -100,7 +104,6 @@ void updatepatient(FILE* f){
             fwrite(&t, sizeof(t), 1, tf);
         }else{
             fwrite(&p, sizeof(p), 1, tf);
-            printf("here");
         }
     }
 
@@ -115,24 +118,32 @@ void updatepatient(FILE* f){
  
 
 int main(){
-    int choice;
-    FILE *f;
+    int choice, cfrm;
     printf("\n\\\\\\\\\\\\\\ MENU ///////////////");
-    printf("\nchoose an operation: \n1 to create a file\n2 to add apatient\n3 to delete a patient\n4 to update a patient\n");
-    scanf("%d", &choice);
-    switch(choice){
-        case 1:
-            createfile(f);
-            break;
-        case 2:
-            addpatient(f);
-            break;
-        case 3:
-            deletepatient(f);
-            break;
-        case 4:
-            updatepatient(f);
-            break;
-    }
+    do{
+        printf("\nchoose an operation: \n1 to create a new file\n2 to add apatient\n3 to delete a patient\n4 to update a patient\n5 to exit\n");
+        scanf("%d", &choice);
+        switch(choice){
+            case 1:
+                printf("\nprevious data will be lost, press 1 to proceed");
+                scanf("%d", &cfrm);
+                if(cfrm == 1){
+                    createfile();
+                }
+                break;
+            case 2:
+                addpatient();
+                break;
+            case 3:
+                deletepatient();
+                break;
+            case 4:
+                updatepatient();
+                break;
+            default:
+                printf("Invalid choice\n");
+                break;
+        }
+    }while(choice != 5);
     return 0;
 }
