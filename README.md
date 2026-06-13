@@ -1,0 +1,1 @@
+The system reads patient records from a binary file into a dynamic array upon startup. All CRUD operations are executed in memory to improve performance and simplify data handling. Changes are persisted by writing the updated dataset back to the file
